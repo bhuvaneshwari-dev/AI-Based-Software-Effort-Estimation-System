@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | EffortNexus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: #0a0f1e;
+            overflow-x: hidden;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(14px);
+            border-right: 1px solid rgba(78,205,196,0.3);
+            z-index: 100;
+        }
+        
+        .sidebar-header {
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(78,205,196,0.2);
+        }
+        
+        .sidebar-nav .nav-link {
+            color: #cdd9ff;
+            padding: 14px 28px;
+            margin: 6px 12px;
+            border-radius: 16px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .sidebar-nav .nav-link:hover {
+            background: linear-gradient(95deg, rgba(78,205,196,0.2), rgba(255,107,107,0.1));
+            transform: translateX(8px);
+        }
+        
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(95deg, rgba(78,205,196,0.3), rgba(255,107,107,0.2));
+            border-left: 3px solid #FF6B6B;
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            position: relative;
+            z-index: 2;
+            padding: 24px 32px;
+        }
+        
+        .top-bar {
+            background: rgba(18, 28, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 16px 28px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(78,205,196,0.2);
+        }
+        
+        .profile-card {
+            background: rgba(20, 30, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 32px;
+            border: 1px solid rgba(78,205,196,0.2);
+        }
+        
+        .avatar-large {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(78,205,196,0.3);
+        }
+        
+        .info-row {
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        
+        .info-row:hover {
+            background: rgba(78,205,196,0.1);
+            transform: translateX(5px);
+        }
+        
+        .table {
+            color: #eef2ff;
+        }
+        
+        .table thead th {
+            border-bottom: 1px solid rgba(78,205,196,0.5);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .badge-profile {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-chart-line fa-2x" style="color: #4ECDC4;"></i>
+            <h4 class="text-white mt-2">EffortNexus</h4>
+        </div>
+        <div class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('tasks') }}" class="nav-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="{{ url_for('profile') }}" class="nav-link active"><i class="fas fa-user"></i> Profile</a>
+            <a href="{{ url_for('logout') }}" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <h4 class="text-white mb-0"><i class="fas fa-user me-2" style="color: #4ECDC4;"></i>My Profile</h4>
+        </div>
+        
+        <div class="profile-card animate-fade">
+            <div class="text-center">
+                <div class="avatar-large">
+                    {{ (current_user.full_name or current_user.username)[0].upper() }}
+                </div>
+                <h3 class="text-white">{{ current_user.full_name or current_user.username }}</h3>
+                <p class="text-light"><span class="badge-profile">{{ current_user.role|capitalize }}</span></p>
+            </div>
+            
+            <hr style="border-color: rgba(78,205,196,0.3);">
+            
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="info-row">
+                        <i class="fas fa-user me-3" style="color: #4ECDC4;"></i>
+                        <strong class="text-white">Username:</strong> <span class="text-light">{{ current_user.username }}</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-envelope me-3" style="color: #4ECDC4;"></i>
+                        <strong class="text-white">Email:</strong> <span class="text-light">{{ current_user.email }}</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-row">
+                        <i class="fas fa-building me-3" style="color: #4ECDC4;"></i>
+                        <strong class="text-white">Department:</strong> <span class="text-light">{{ current_user.department or 'Not specified' }}</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-calendar me-3" style="color: #4ECDC4;"></i>
+                        <strong class="text-white">Joined:</strong> <span class="text-light">{{ current_user.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-clock me-3" style="color: #4ECDC4;"></i>
+                        <strong class="text-white">Last Login:</strong> <span class="text-light">{{ current_user.last_login.strftime('%Y-%m-%d %H:%M') if current_user.last_login else 'Never' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <hr style="border-color: rgba(78,205,196,0.3);">
+            
+            <h5 class="text-white mt-4"><i class="fas fa-history me-2" style="color: #4ECDC4;"></i>Recent Predictions</h5>
+            <div class="table-responsive mt-3">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Time (RF)</th>
+                            <th>Time (XGB)</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions %}
+                        <tr>
+                            <td><i class="fas fa-code-branch me-2" style="color: #4ECDC4;"></i>{{ pred.project_name }}</td>
+                            <td>{{ pred.predicted_time_rf }}</td>
+                            <td>{{ pred.predicted_time_xgb }}</td>
+                            <td>{{ pred.created_at.strftime('%Y-%m-%d') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 60, density: { enable: true, value_area: 800 } },
+                color: { value: ["#FF6B6B", "#4ECDC4"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.3 },
+                size: { value: 2 },
+                line_linked: { enable: true, distance: 120, color: "#4ECDC4", opacity: 0.15 },
+                move: { enable: true, speed: 1.2 }
+            }
+        });
+    </script>
+</body>
+</html>

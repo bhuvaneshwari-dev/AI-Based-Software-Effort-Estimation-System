@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results | EffortNexus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: #0a0f1e;
+            overflow-x: hidden;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(14px);
+            border-right: 1px solid rgba(78,205,196,0.3);
+            z-index: 100;
+        }
+        
+        .sidebar-header {
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(78,205,196,0.2);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            position: relative;
+            z-index: 2;
+            padding: 24px 32px;
+        }
+        
+        .top-bar {
+            background: rgba(18, 28, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 16px 28px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(78,205,196,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-card {
+            background: rgba(20, 30, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 28px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(78,205,196,0.2);
+            transition: all 0.3s;
+        }
+        
+        .result-card:hover {
+            border-color: #FF6B6B;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.1);
+        }
+        
+        .prediction-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .prediction-box:hover {
+            transform: scale(1.02);
+            background: rgba(78,205,196,0.1);
+        }
+        
+        .prediction-value {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 15px 0;
+        }
+        
+        .model-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .model-rf {
+            background: linear-gradient(135deg, rgba(255,107,107,0.2), rgba(78,205,196,0.2));
+            color: #4ECDC4;
+        }
+        
+        .model-xgb {
+            background: linear-gradient(135deg, rgba(78,205,196,0.2), rgba(255,107,107,0.2));
+            color: #FF6B6B;
+        }
+        
+        .btn-action {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+            color: white;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .icon-glow {
+            filter: drop-shadow(0 0 10px rgba(78,205,196,0.5));
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-chart-line fa-2x" style="color: #4ECDC4;"></i>
+            <h4 class="text-white mt-2">EffortNexus</h4>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <h4 class="text-white mb-0"><i class="fas fa-chart-line me-2" style="color: #4ECDC4;"></i>Prediction Results: {{ project_name }}</h4>
+            <a href="{{ url_for('predict') }}" class="btn-action" style="padding: 8px 20px; font-size: 14px;">
+                <i class="fas fa-plus me-2"></i>New Prediction
+            </a>
+        </div>
+        
+        <div class="result-card animate-fade">
+            <div class="text-center mb-4">
+                <i class="fas fa-clock fa-3x icon-glow" style="color: #4ECDC4;"></i>
+                <h3 class="text-white mt-2">Development Time Estimation</h3>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="prediction-box">
+                        <span class="model-badge model-rf">Random Forest</span>
+                        <div class="prediction-value">{{ predictions['Estimated Time (Mo)']['Random Forest'] }}</div>
+                        <small class="text-light">Predicted project duration (months)</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="prediction-box">
+                        <span class="model-badge model-xgb">XGBoost</span>
+                        <div class="prediction-value">{{ predictions['Estimated Time (Mo)']['XGBoost'] }}</div>
+                        <small class="text-light">Predicted project duration (months)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-card animate-fade" style="animation-delay: 0.1s;">
+            <div class="text-center mb-4">
+                <i class="fas fa-users fa-3x icon-glow" style="color: #FFD966;"></i>
+                <h3 class="text-white mt-2">Manpower Requirement</h3>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="prediction-box">
+                        <span class="model-badge model-rf">Random Forest</span>
+                        <div class="prediction-value">{{ predictions['Manpower']['Random Forest'] }}</div>
+                        <small class="text-light">Team size recommendation</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="prediction-box">
+                        <span class="model-badge model-xgb">XGBoost</span>
+                        <div class="prediction-value">{{ predictions['Manpower']['XGBoost'] }}</div>
+                        <small class="text-light">Team size recommendation</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-card animate-fade" style="animation-delay: 0.2s;">
+            <div class="text-center mb-4">
+                <i class="fas fa-dollar-sign fa-3x icon-glow" style="color: #FF6B6B;"></i>
+                <h3 class="text-white mt-2">Cost Estimation</h3>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="prediction-box">
+                        <span class="model-badge model-rf">Random Forest</span>
+                        <div class="prediction-value">{{ predictions['Estimated Cost']['Random Forest'] }}</div>
+                        <small class="text-light">Budget estimation (USD)</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="prediction-box">
+                        <span class="model-badge model-xgb">XGBoost</span>
+                        <div class="prediction-value">{{ predictions['Estimated Cost']['XGBoost'] }}</div>
+                        <small class="text-light">Budget estimation (USD)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('dashboard') }}" class="btn-action">
+                <i class="fas fa-home me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 70, density: { enable: true, value_area: 800 } },
+                color: { value: ["#FF6B6B", "#4ECDC4", "#FFD966"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.3 },
+                size: { value: 2 },
+                line_linked: { enable: true, distance: 120, color: "#4ECDC4", opacity: 0.15 },
+                move: { enable: true, speed: 1.2 }
+            }
+        });
+    </script>
+</body>
+</html>

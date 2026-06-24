@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>My Tasks | EffortNexus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0f1e;
+            overflow-x: hidden;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        
+        /* Glassmorphism Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(14px);
+            border-right: 1px solid rgba(78, 205, 196, 0.3);
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-header {
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(78, 205, 196, 0.2);
+        }
+        
+        .sidebar-header i {
+            font-size: 40px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .sidebar-header h4 {
+            color: white;
+            margin-top: 10px;
+            font-size: 18px;
+        }
+        
+        .sidebar-header p {
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+        }
+        
+        .sidebar-nav .nav-link {
+            color: #cdd9ff;
+            padding: 14px 28px;
+            margin: 6px 12px;
+            border-radius: 16px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav .nav-link:hover {
+            background: linear-gradient(95deg, rgba(78, 205, 196, 0.2), rgba(255, 107, 107, 0.1));
+            transform: translateX(8px);
+            color: white;
+        }
+        
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(95deg, rgba(78, 205, 196, 0.3), rgba(255, 107, 107, 0.2));
+            border-left: 3px solid #FF6B6B;
+            color: white;
+        }
+        
+        .sidebar-nav .nav-link i {
+            width: 24px;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            position: relative;
+            z-index: 2;
+            padding: 24px 32px;
+        }
+        
+        /* Glass Top Bar */
+        .top-bar {
+            background: rgba(18, 28, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 16px 28px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #4ECDC4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Task Card */
+        .task-card {
+            background: rgba(20, 30, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            margin-bottom: 24px;
+            transition: all 0.3s;
+        }
+        
+        .task-card:hover {
+            border-color: rgba(255, 107, 107, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Buttons */
+        .btn-update {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            margin: 2px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .badge-high { background: rgba(239, 83, 80, 0.2); color: #ff8a7a; border: 1px solid rgba(239,83,80,0.3); }
+        .badge-medium { background: rgba(255, 152, 0, 0.2); color: #ffb74d; border: 1px solid rgba(255,152,0,0.3); }
+        .badge-low { background: rgba(0, 172, 193, 0.2); color: #80deea; border: 1px solid rgba(0,172,193,0.3); }
+        .badge-Pending { background: rgba(255, 152, 0, 0.2); color: #ffb74d; border: 1px solid rgba(255,152,0,0.3); }
+        .badge-InProgress { background: rgba(78, 205, 196, 0.2); color: #4ECDC4; border: 1px solid rgba(78,205,196,0.3); }
+        .badge-Completed { background: rgba(0, 172, 193, 0.2); color: #00acc1; border: 1px solid rgba(0,172,193,0.3); }
+        
+        /* Progress Bar */
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #FF6B6B, #4ECDC4);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Table Styles */
+        .table {
+            color: #eef2ff;
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            border-bottom: 1px solid rgba(78, 205, 196, 0.5);
+            padding: 12px;
+            font-weight: 600;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(78, 205, 196, 0.1);
+            transform: scale(1.01);
+        }
+        
+        .table td {
+            padding: 12px;
+            vertical-align: middle;
+        }
+        
+        /* Modal Styles */
+        .modal-content {
+            background: rgba(20, 30, 45, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 24px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(78, 205, 196, 0.2));
+            border-bottom: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 24px 24px 0 0;
+        }
+        
+        .modal-header .modal-title {
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Fix for dropdown/select text color */
+        .form-control, .form-select {
+            background: rgba(30, 40, 60, 0.95) !important;
+            border: 1px solid rgba(78, 205, 196, 0.4) !important;
+            color: #ffffff !important;
+            border-radius: 12px;
+            padding: 10px 15px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background: rgba(40, 55, 80, 0.98) !important;
+            border-color: #FF6B6B !important;
+            color: #ffffff !important;
+            outline: none;
+        }
+        
+        /* Fix for dropdown options */
+        .form-select option {
+            background: #1a2035 !important;
+            color: #ffffff !important;
+        }
+        
+        /* Fix for select dropdown arrow */
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234ECDC4' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 15px center !important;
+            appearance: none !important;
+        }
+        
+        /* Fix for placeholder text */
+        .form-control::placeholder {
+            color: rgba(200, 210, 255, 0.6) !important;
+        }
+        
+        .form-label {
+            color: #eef2ff;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 8px 20px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Recent Reports Section */
+        .report-item {
+            background: rgba(78, 205, 196, 0.05);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            border-left: 3px solid #4ECDC4;
+        }
+        
+        .report-item:hover {
+            background: rgba(78, 205, 196, 0.1);
+            transform: translateX(5px);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        /* Progress Container */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 120px;
+        }
+        
+        .progress {
+            flex: 1;
+        }
+        
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 4px;
+            border-radius: 5px;
+            outline: none;
+            width: 100%;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4ECDC4;
+            cursor: pointer;
+            box-shadow: 0 0 8px #4ECDC4;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            .table-responsive {
+                font-size: 12px;
+            }
+            .btn-update {
+                padding: 4px 12px;
+                font-size: 10px;
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0f1e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #4ECDC4;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF6B6B;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-chart-line"></i>
+            <h4>EffortNexus</h4>
+            <p>Employee Portal</p>
+        </div>
+        <div class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('tasks') }}" class="nav-link active">
+                <i class="fas fa-tasks"></i> My Tasks
+            </a>
+            <a href="{{ url_for('profile') }}" class="nav-link">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="{{ url_for('logout') }}" class="nav-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <i class="fas fa-tasks me-2"></i> My Assigned Tasks
+            </div>
+            <div class="user-info">
+                <span class="text-light">Welcome, {{ current_user.full_name or current_user.username }}</span>
+                <div class="user-avatar">
+                    {{ (current_user.full_name or current_user.username)[0].upper() }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="task-card animate-fade">
+            <h5 class="text-white mb-3">
+                <i class="fas fa-list-check me-2" style="color: #4ECDC4;"></i>
+                Active Tasks
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>Deadline</th>
+                            <th>Actions</th>
+                        </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>
+                                <strong class="text-white">{{ task.project_name }}</strong><br>
+                                <small class="text-muted">{{ task.technology }} | {{ task.complexity }}</small>
+                            </td>
+                            <td><span class="badge badge-{{ task.priority|lower }}">{{ task.priority }}</span></td>
+                            <td><span class="badge badge-{{ task.status }}">{{ task.status }}</span></td>
+                            <td>
+                                <div class="progress-container">
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: {{ task.progress }}%"></div>
+                                    </div>
+                                    <small class="text-light">{{ task.progress }}%</small>
+                                </div>
+                            </td>
+                            <td>
+                                {% if task.deadline %}
+                                    {% if task.deadline < now %}
+                                        <span class="text-danger"><i class="fas fa-exclamation-circle"></i> Overdue</span>
+                                    {% else %}
+                                        <span class="text-success">{{ task.deadline.strftime('%Y-%m-%d') }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn-update" onclick="openUpdateModal({{ task.id }}, '{{ task.project_name }}', '{{ task.status }}', {{ task.progress }})">
+                                    <i class="fas fa-edit"></i> Update
+                                </button>
+                                <button class="btn-update" style="background: #FFD966;" onclick="openReportModal({{ task.id }}, '{{ task.project_name }}', {{ task.progress }})">
+                                    <i class="fas fa-file-alt"></i> Report
+                                </button>
+                                <a href="{{ url_for('view_reports', task_id=task.id) }}" class="btn-update" style="background: #00acc1;">
+                                    <i class="fas fa-eye"></i> Reports
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="fas fa-check-circle fa-3x mb-3" style="color: #4ECDC4;"></i>
+                                <p>No tasks assigned yet. Relax and enjoy!</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Recent Reports Section -->
+        {% if recent_reports and recent_reports|length > 0 %}
+        <div class="task-card animate-fade" style="animation-delay: 0.1s;">
+            <h5 class="text-white mb-3">
+                <i class="fas fa-history me-2" style="color: #FFD966;"></i>
+                Recent Reports
+            </h5>
+            {% for report in recent_reports %}
+            <div class="report-item">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1">
+                        <strong class="text-white">
+                            {% if report.task and report.task.project_name %}
+                                {{ report.task.project_name }}
+                            {% elif report.project_name %}
+                                {{ report.project_name }}
+                            {% else %}
+                                Progress Report
+                            {% endif %}
+                        </strong>
+                        <p class="text-light small mb-0 mt-1">
+                            {{ report.report_text[:120] if report.report_text else 'No description' }}...
+                        </p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge" style="background: #4ECDC4; color: white;">{{ report.progress_percentage }}%</span>
+                        <br>
+                        <small class="text-muted">{{ report.created_at.strftime('%Y-%m-%d %H:%M') if report.created_at else 'Unknown' }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Update Modal (Single Modal) -->
+    <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="updateModalLabel">
+                        <i class="fas fa-edit me-2"></i>Update Task
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="updateForm" method="POST">
+                    <div class="modal-body">
+                        <p class="text-light mb-3" id="updateTaskName"></p>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" id="updateStatus" class="form-control" required>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Progress (%) - <span id="progressValue" class="text-success fw-bold">0</span>%</label>
+                            <input type="range" name="progress" id="updateProgress" class="form-control" min="0" max="100" step="1" 
+                                   oninput="document.getElementById('progressValue').innerText = this.value">
+                        </div>
+                        <div class="alert alert-info mt-2" style="background: rgba(78,205,196,0.1); border: none; color: #4ECDC4;">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <small>Setting status to "Completed" will mark this task as done.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-update">Update Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Report Modal (Single Modal) -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reportModalLabel">
+                        <i class="fas fa-file-alt me-2"></i>Submit Progress Report
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="reportForm" method="POST">
+                    <div class="modal-body">
+                        <p class="text-light mb-3" id="reportTaskName"></p>
+                        <div class="mb-3">
+                            <label class="form-label">Progress Update (%) - <span id="reportProgressValue" class="text-success fw-bold">0</span>%</label>
+                            <input type="range" name="progress" id="reportProgress" class="form-control" min="0" max="100" step="1"
+                                   oninput="document.getElementById('reportProgressValue').innerText = this.value">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hours Spent</label>
+                            <input type="number" name="hours_spent" class="form-control" step="0.5" placeholder="e.g., 4.5 hours">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Report Details <span class="text-danger">*</span></label>
+                            <textarea name="report_text" class="form-control" rows="4" placeholder="What did you accomplish? What progress was made?" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Challenges Faced</label>
+                            <textarea name="challenges" class="form-control" rows="3" placeholder="Any blockers, issues, or challenges?"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Next Steps</label>
+                            <textarea name="next_steps" class="form-control" rows="3" placeholder="What's planned for the next phase?"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-update">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize Particles.js with colorful effects
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 70, density: { enable: true, value_area: 800 } },
+                color: { value: ["#FF6B6B", "#4ECDC4", "#FFD966", "#45B7D1"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.4, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1 } },
+                size: { value: 2, random: true, anim: { enable: true, speed: 2, size_min: 0.5 } },
+                line_linked: { enable: true, distance: 120, color: "#4ECDC4", opacity: 0.2, width: 1 },
+                move: { enable: true, speed: 1.5, direction: "none", random: true, straight: false, out_mode: "out" }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" }, resize: true },
+                modes: { grab: { distance: 140, line_linked: { opacity: 0.5 } }, push: { particles_nb: 3 } }
+            },
+            retina_detect: true
+        });
+        
+        // Open Update Modal
+        function openUpdateModal(taskId, taskName, currentStatus, currentProgress) {
+            const modal = new bootstrap.Modal(document.getElementById('updateModal'));
+            const form = document.getElementById('updateForm');
+            const taskNameSpan = document.getElementById('updateTaskName');
+            const statusSelect = document.getElementById('updateStatus');
+            const progressInput = document.getElementById('updateProgress');
+            const progressValue = document.getElementById('progressValue');
+            
+            // Set form action URL
+            form.action = "{{ url_for('update_task_status', task_id=0) }}".replace('0', taskId);
+            
+            // Set task name
+            taskNameSpan.innerHTML = '<i class="fas fa-project-diagram me-2"></i><strong>Task:</strong> ' + taskName;
+            
+            // Set current status
+            statusSelect.value = currentStatus;
+            
+            // Set current progress
+            progressInput.value = currentProgress;
+            progressValue.innerText = currentProgress;
+            
+            // Show modal
+            modal.show();
+        }
+        
+        // Open Report Modal
+        function openReportModal(taskId, taskName, currentProgress) {
+            const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+            const form = document.getElementById('reportForm');
+            const taskNameSpan = document.getElementById('reportTaskName');
+            const progressInput = document.getElementById('reportProgress');
+            const progressValue = document.getElementById('reportProgressValue');
+            
+            // Set form action URL
+            form.action = "{{ url_for('add_report', task_id=0) }}".replace('0', taskId);
+            
+            // Set task name
+            taskNameSpan.innerHTML = '<i class="fas fa-project-diagram me-2"></i><strong>Task:</strong> ' + taskName;
+            
+            // Set current progress
+            progressInput.value = currentProgress;
+            progressValue.innerText = currentProgress;
+            
+            // Show modal
+            modal.show();
+        }
+        
+        // Form validation
+        document.getElementById('updateForm')?.addEventListener('submit', function(e) {
+            const progress = document.getElementById('updateProgress').value;
+            const status = document.getElementById('updateStatus').value;
+            
+            if (status === 'Completed' && parseInt(progress) < 100) {
+                if (!confirm('Marking as completed but progress is only ' + progress + '%. Continue anyway?')) {
+                    e.preventDefault();
+                }
+            }
+        });
+        
+        document.getElementById('reportForm')?.addEventListener('submit', function(e) {
+            const reportText = document.querySelector('#reportForm textarea[name="report_text"]').value;
+            if (!reportText.trim()) {
+                alert('Please enter report details before submitting.');
+                e.preventDefault();
+            }
+        });
+        
+        console.log('Tasks page loaded successfully!');
+    </script>
+</body>
+</html>

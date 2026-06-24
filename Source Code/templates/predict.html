@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Project | EffortNexus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: #0a0f1e;
+            overflow-x: hidden;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(14px);
+            border-right: 1px solid rgba(78,205,196,0.3);
+            z-index: 100;
+        }
+        
+        .sidebar-header {
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(78,205,196,0.2);
+        }
+        
+        .sidebar-nav .nav-link {
+            color: #cdd9ff;
+            padding: 14px 28px;
+            margin: 6px 12px;
+            border-radius: 16px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .sidebar-nav .nav-link:hover {
+            background: linear-gradient(95deg, rgba(78,205,196,0.2), rgba(255,107,107,0.1));
+            transform: translateX(8px);
+        }
+        
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(95deg, rgba(78,205,196,0.3), rgba(255,107,107,0.2));
+            border-left: 3px solid #FF6B6B;
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            position: relative;
+            z-index: 2;
+            padding: 24px 32px;
+        }
+        
+        .top-bar {
+            background: rgba(18, 28, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 16px 28px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(78,205,196,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .prediction-card {
+            background: rgba(20, 30, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 32px;
+            border: 1px solid rgba(78,205,196,0.2);
+        }
+        
+        .form-control, .form-select {
+            background: rgba(30, 40, 60, 0.95);
+            border: 1px solid rgba(78,205,196,0.4);
+            color: #ffffff !important;
+            border-radius: 14px;
+            padding: 12px 16px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background: rgba(40, 55, 80, 0.98);
+            border-color: #FF6B6B;
+            box-shadow: 0 0 20px rgba(255,107,107,0.3);
+            color: #ffffff !important;
+        }
+        
+        .form-select option {
+            background: #1a2035;
+            color: #ffffff !important;
+        }
+        
+        .form-control::placeholder {
+            color: rgba(200, 210, 255, 0.6);
+        }
+        
+        .form-label {
+            color: #eef2ff;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border: none;
+            padding: 14px 30px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(78,205,196,0.4);
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-chart-line fa-2x" style="color: #4ECDC4;"></i>
+            <h4 class="text-white mt-2">EffortNexus</h4>
+            <p class="text-light small">{{ current_user.role|capitalize }} Portal</p>
+        </div>
+        <div class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('predict') }}" class="nav-link active"><i class="fas fa-chart-line"></i> Predict</a>
+            <a href="{{ url_for('tasks') }}" class="nav-link"><i class="fas fa-tasks"></i> {{ 'Manage Tasks' if current_user.role == 'manager' else 'My Tasks' }}</a>
+            {% if current_user.role == 'manager' %}
+            <a href="{{ url_for('analytics') }}" class="nav-link"><i class="fas fa-chart-bar"></i> Analytics</a>
+            {% endif %}
+            <a href="{{ url_for('profile') }}" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="{{ url_for('logout') }}" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <h4 class="text-white mb-0"><i class="fas fa-chart-line me-2" style="color: #4ECDC4;"></i>AI Project Prediction</h4>
+            <div class="user-avatar">{{ (current_user.full_name or current_user.username)[0].upper() }}</div>
+        </div>
+        
+        <div class="prediction-card animate-fade">
+            <div class="text-center mb-4">
+                <i class="fas fa-robot fa-3x" style="background: linear-gradient(135deg, #FF6B6B, #4ECDC4); -webkit-background-clip: text; background-clip: text; color: transparent;"></i>
+                <h3 class="text-white mt-2">Enter Project Details</h3>
+                <p class="text-light">Our AI will predict time, cost, and manpower requirements</p>
+            </div>
+            
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Project Name</label>
+                        <input type="text" name="project_name" class="form-control" placeholder="Enter project name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Project Size (Story Points / LOC)</label>
+                        <input type="number" name="project_size" class="form-control" placeholder="50 - 999" min="50" max="999" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Application Type</label>
+                        <select name="app_type" class="form-select" required>
+                            <option value="">Select App Type</option>
+                            {% for type in app_types %}
+                            <option value="{{ type }}">{{ type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Team Experience</label>
+                        <select name="team_experience" class="form-select" required>
+                            <option value="">Select Experience Level</option>
+                            {% for exp in experiences %}
+                            <option value="{{ exp }}">{{ exp }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Technology Stack</label>
+                        <select name="technology" class="form-select" required>
+                            <option value="">Select Technology</option>
+                            {% for tech in technologies %}
+                            <option value="{{ tech }}">{{ tech }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Complexity Level</label>
+                        <select name="complexity" class="form-select" required>
+                            <option value="">Select Complexity</option>
+                            {% for comp in complexities %}
+                            <option value="{{ comp }}">{{ comp }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-predict">
+                    <i class="fas fa-calculator me-2"></i> Predict Project Effort
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 70, density: { enable: true, value_area: 800 } },
+                color: { value: ["#FF6B6B", "#4ECDC4"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.3 },
+                size: { value: 2 },
+                line_linked: { enable: true, distance: 120, color: "#4ECDC4", opacity: 0.15 },
+                move: { enable: true, speed: 1.2 }
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
