@@ -11,8 +11,14 @@ import os
 import json
 from functools import wraps
 
+from pathlib import Path
+from secrets import token_hex
+from dotenv import load_dotenv
+from ai.agent import answer
+
+load_dotenv(Path(__file__).resolve().with_name(".env"))
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key-change-this-in-production'
+app.config['SECRET_KEY'] = os.getenv('FLASK_SECRET_KEY') or token_hex(32)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///software_effort.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -409,6 +415,7 @@ def predict():
             flash('Prediction completed successfully!', 'success')
             return render_template('prediction_result.html',
                                  predictions=predictions,
+                                 prediction_id=prediction.id,
                                  project_name=project_name)
         else:
             flash('Error making prediction. Please try again.', 'danger')
@@ -418,6 +425,37 @@ def predict():
                          experiences=EXPERIENCES,
                          technologies=TECHNOLOGIES,
                          complexities=COMPLEXITIES)
+
+@app.post('/ask')
+@login_required
+def ask():
+    """Explain a saved prediction without persisting chat or scenario results."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Expected a JSON object."), 400
+    key = data.get("prediction_id")
+    question = data.get("question")
+    if type(key) is not int or not 0 < key < 2**63:
+        return jsonify(error="Invalid prediction ID."), 400
+    if not isinstance(question, str) or not 1 <= len(question.strip()) <= 1000:
+        return jsonify(error="Enter a question of up to 1000 characters."), 400
+
+    row = ProjectPrediction.query.filter_by(id=key, user_id=current_user.id).first_or_404()
+    project = {
+        "Project Size": row.project_size, "App Type": row.app_type,
+        "Team Experience": row.team_experience, "Technology": row.technology,
+        "Complexity": row.complexity,
+    }
+    estimates = {
+        label: {"Random Forest": getattr(row, f"predicted_{field}_rf"),
+                "XGBoost": getattr(row, f"predicted_{field}_xgb")}
+        for label, field in (("Estimated Time (Mo)", "time"),
+                             ("Manpower", "manpower"), ("Estimated Cost", "cost"))
+    }
+    choices = {"App Type": APP_TYPES, "Team Experience": EXPERIENCES,
+               "Technology": TECHNOLOGIES, "Complexity": COMPLEXITIES}
+    return jsonify(answer=answer(question.strip(), project, estimates, ml_predictor, choices))
+
 
 @app.route('/tasks')
 @login_required

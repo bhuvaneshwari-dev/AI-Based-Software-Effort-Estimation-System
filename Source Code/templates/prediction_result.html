@@ -224,19 +224,21 @@
                     <div class="prediction-box">
                         <span class="model-badge model-rf">Random Forest</span>
                         <div class="prediction-value">{{ predictions['Estimated Cost']['Random Forest'] }}</div>
-                        <small class="text-light">Budget estimation (USD)</small>
+                        <small class="text-light">Budget estimation (INR)</small>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="prediction-box">
                         <span class="model-badge model-xgb">XGBoost</span>
                         <div class="prediction-value">{{ predictions['Estimated Cost']['XGBoost'] }}</div>
-                        <small class="text-light">Budget estimation (USD)</small>
+                        <small class="text-light">Budget estimation (INR)</small>
                     </div>
                 </div>
             </div>
         </div>
         
+        {% include 'copilot.html' %}
+
         <div class="text-center mt-4">
             <a href="{{ url_for('dashboard') }}" class="btn-action">
                 <i class="fas fa-home me-2"></i>Back to Dashboard

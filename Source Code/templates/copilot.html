@@ -1,0 +1,64 @@
+<section class="result-card text-white" aria-labelledby="copilot-heading">
+    <h3 id="copilot-heading"><i class="fas fa-robot me-2" aria-hidden="true"></i>AI Copilot</h3>
+    <p>Explore this estimate without changing it. When configured, OpenAI receives your question,
+        estimate and relevant project examples. Leave out confidential details.</p>
+    <div id="copilot-log" role="log" aria-live="polite"
+         style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow:auto"></div>
+    <div class="d-flex flex-wrap gap-2 my-3">
+        <button type="button" class="btn btn-info" data-ask="Give me an Estimate Breakdown">Estimate Breakdown</button>
+        <button type="button" class="btn btn-outline-light" data-ask="Why is the cost so high?">Explain cost</button>
+        <button type="button" class="btn btn-outline-light" data-ask="What if I change the team size to 8?">Try 8 people</button>
+    </div>
+    <form id="copilot-form" class="d-flex gap-2">
+        <input aria-label="Ask about this estimate" placeholder="What if I switch to low complexity?"
+               class="form-control" required maxlength="1000">
+        <button class="btn btn-info" type="submit">Ask</button>
+    </form>
+</section>
+<script>
+(() => {
+    const form = document.getElementById('copilot-form');
+    const input = form.querySelector('input');
+    const log = document.getElementById('copilot-log');
+    const buttons = form.closest('section').querySelectorAll('button');
+    function append(text) {
+        const line = document.createElement('p');
+        line.textContent = text;
+        log.append(line);
+        log.scrollTop = log.scrollHeight;
+        return line;
+    }
+    async function ask(question) {
+        if (!question || input.disabled) return;
+        input.disabled = true;
+        buttons.forEach(button => button.disabled = true);
+        append('You · ' + question);
+        const reply = append('Checking your estimate…');
+        try {
+            const response = await fetch({{ url_for('ask')|tojson }}, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({prediction_id: {{ prediction_id|tojson }}, question})
+            });
+            if (!response.ok || response.redirected) throw new Error();
+            reply.textContent = (await response.json()).answer;
+        } catch {
+            reply.textContent = 'Copilot unavailable. Check that you are signed in and try again.';
+        } finally {
+            buttons.forEach(button => button.disabled = false);
+            input.disabled = false;
+            input.focus();
+            log.scrollTop = log.offsetHeight ? reply.offsetTop - log.firstElementChild.offsetTop : 0;
+        }
+    }
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const question = input.value.trim();
+        input.value = '';
+        ask(question);
+    });
+    buttons.forEach(button => {
+        if (button.dataset.ask) button.onclick = () => ask(button.dataset.ask);
+    });
+})();
+</script>
