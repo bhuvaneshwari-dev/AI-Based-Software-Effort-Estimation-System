@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning simulation · Synthetic data</title>
+<style>
+*{box-sizing:border-box}body{background:#101625;color:#f5f8ff;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:1020px;margin:auto;padding:38px 5%}a{color:#74e4d9}h1{font-size:clamp(30px,5vw,46px);margin:14px 0 0;letter-spacing:-.045em}
+h2{font-size:21px;margin:0 0 12px}p,small{color:#c5cee2}strong{color:#ffd586}
+section{border:1px solid #39455d;background:#192136;border-radius:16px;margin:24px 0;padding:22px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:12px 8px;border-bottom:1px solid #37435b}
+th{font-size:14px;color:#aabbd2}td:nth-child(3){color:#74e4d9;font-weight:650}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;align-items:end}
+input,select,button{font:inherit;padding:10px;width:100%;border:1px solid #536680;border-radius:8px;background:#101625;color:white}
+button{background:#74e4d9;color:#101625;font-weight:700;cursor:pointer}summary{cursor:pointer}label{color:#c5cee2}
+</style>
+</head>
+<body><main>
+<a href="{{ url_for('assistant') }}">← Estimation workspace</a>
+<h1>Planning simulation</h1>
+<strong>Synthetic data only</strong>
+<p>These scores show how closely each model reproduces a pricing and staffing formula. They do not measure performance on completed projects or the original CSV.</p>
+<section><h2>Test results</h2>
+<p>{{ training }} training examples · {{ testing }} held-out examples · No project size appears in both sets.</p>
+<table><thead><tr><th>Target</th><th>Model</th><th>Band accuracy</th><th>Balanced accuracy</th><th>Macro F1</th></tr></thead>
+<tbody>{% for row in metrics %}<tr><td>{{ row.target }}</td><td>{{ row.model }}</td>
+{% for val in [row.accuracy,row.balanced,row.macro_f1] %}<td>{{ "%.2f"|format(val * 100) }}%</td>{% endfor %}
+</tr>{% endfor %}</tbody></table>
+<p><small>Accuracy counts correct categories. It does not mean a cost estimate is within that percentage of a real invoice.</small></p>
+<details><summary>How the simulation works</summary>
+<p>Adjusted scope multiplies size by a complexity factor and a team experience factor. Staffing starts at 3 people plus 0.015 per scope unit. Duration starts at 3 months plus 0.055 per unit. The fixed-price example uses ₹60,000 plus ₹2,750 per unit. Each target includes random variation. App type and technology are included as inputs but do not determine the generated labels.</p></details>
+</section>
+<section><h2>Try a simulated estimate</h2><p>This experiment stays separate from saved estimates, task reports and Copilot retrieval.</p>
+<form method="get">
+<label>Project size<input type="number" required name="size" min="50" max="999" value="{{ size }}"></label>
+{% for field, options in categories.items() %}
+<label>{{ field }}<select name="{{ field }}">{% for value in options %}<option {% if selected[field] == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+{% endfor %}
+<button type="submit">Simulate</button></form>
+{% if results %}
+<h3>Simulated bands</h3>
+<table><thead><tr><th>Target</th><th>Random Forest</th><th>XGBoost</th></tr></thead>
+<tbody>{% for field, models in results.items() %}<tr><td>{{ field }}</td><td>{{ models['Random Forest'] }}</td><td>{{ models['XGBoost'] }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}</section>
+</main></body></html>

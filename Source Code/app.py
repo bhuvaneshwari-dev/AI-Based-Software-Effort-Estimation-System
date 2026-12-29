@@ -377,6 +377,25 @@ def predict():
                          technologies=TECHNOLOGIES,
                          complexities=COMPLEXITIES)
 
+@app.get("/simulation")
+@login_required
+def simulation_page():
+    from simulation import benchmark
+
+    size = request.args.get("size", "500")
+    selected = {key: request.args.get(key, values[0]) for key, values in CATEGORIES.items()}
+    try:
+        size = int(size)
+        validate([size, *selected.values()])
+    except ValueError:
+        return "Invalid project inputs.", 400
+    # Lazy, separate models keep generated data out of the normal estimator.
+    predictor, metrics, training, testing = benchmark()
+    results = predictor.predict(size, *selected.values()) if request.args else None
+    return render_template("simulation.html", metrics=metrics, training=training, testing=testing,
+                           results=results, categories=CATEGORIES, selected=selected, size=size)
+
+
 @app.get("/ai/assistant")
 @login_required
 def assistant():

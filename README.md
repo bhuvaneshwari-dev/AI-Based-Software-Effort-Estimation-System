@@ -45,3 +45,20 @@ These scores measure agreement with binned dataset estimates. Independently chec
 ## Local data
 
 Use a private, random FLASK_SECRET_KEY in Source Code/.env. A missing key causes a temporary session key on restart. Existing installations should rotate old shared credentials and review existing manager accounts. New self-registrations are employee-only. Keep .env, private documents and instance/ out of Git. Historical commits may contain earlier demo data. This is a local development application.
+
+## Planning simulation and original data audit
+
+Sign in and choose **Estimation workspace → Open planning simulation**. The first request trains a separate pair of models per target. The form never saves scenarios to SQLite or indexes them in Copilot. Run these commands inside Source Code in the activated environment.
+
+- `python simulation.py` generates `instance/synthetic_projects.csv` locally and evaluates the simulation.
+- `python audit_original.py` checks staffing and cost on the original dataset with five stratified folds, grouping identical inputs together.
+
+The simulation samples 12,000 feature combinations and removes duplicates. Its assumptions are visible in simulation.py. Only the five input fields are used to train the classifiers. The train and test sets use disjoint size values, but share the same outcome generator. High scores indicate the models can learn that generator. They cannot establish accuracy on actual projects.
+
+| Synthetic band accuracy | Random Forest | XGBoost |
+| --- | ---: | ---: |
+| Duration | 94.41% | 95.33% |
+| Staffing | 97.37% | 97.79% |
+| Cost | 95.95% | 96.66% |
+
+On the original CSV the five-fold mean accuracy of the best tested classifier was 51.11% for staffing (majority baseline 52.20%) and 48.70% for cost (baseline 38.60%). A better field study would collect planned deadlines, scope units, available capacity, billing rates and infrastructure budgets at estimation time, then record final invoices and actual team size separately. Reserve later projects for validation.

@@ -151,3 +151,25 @@ class CopilotTests(unittest.TestCase):
             self.assertNotIn("local only", create.call_args.kwargs["input"])
             self.assertIn("guide.md", reply)
             self.assertIn("local only", reply)
+
+    def test_simulation_is_separate(self):
+        from simulation import benchmark
+        client = self.client
+        client.get("/logout")
+        self.assertEqual(client.get("/simulation").status_code, 302)
+        self.login("simulator")
+        self.assertEqual(client.get("/simulation?size=1").status_code, 400)
+        with self.web.app.app_context():
+            count = self.web.ProjectPrediction.query.count()
+            page = client.get("/simulation?size=650")
+            self.assertIn(b"Synthetic data only", page.data)
+            self.assertIn(b"Simulated bands", page.data)
+            self.assertEqual(self.web.ProjectPrediction.query.count(), count)
+            model, metrics, _, testing = benchmark()
+            self.assertIsNot(model, self.web.ml_predictor)
+            self.assertEqual(len(metrics), 6)
+            for row in metrics:
+                self.assertEqual(sum(row["counts"]), testing)
+                self.assertGreater(row["accuracy"], .90)
+                self.assertGreater(row["balanced"], .90)
+        client.get("/logout")

@@ -20,6 +20,7 @@ section{border:1px solid #35405a;border-radius:18px;padding:24px;background:#192
 <nav><strong>Project estimation</strong><a href="{{ url_for('dashboard') }}">Back to dashboard</a></nav>
 <header><div><h1>Estimation workspace</h1><p>Explore a saved estimate or review the latest task report.</p></div>
 <a class="new" href="{{ url_for('predict') }}">+ New estimate</a></header>
+<p style="margin:0 0 22px"><a href="{{ url_for('simulation_page') }}">Open planning simulation →</a> · Synthetic data only</p>
 <div class="grid">
 <section><h2>My recent estimates</h2>
 {% for row in history %}
