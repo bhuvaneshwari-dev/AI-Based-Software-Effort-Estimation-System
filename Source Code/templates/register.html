@@ -212,7 +212,7 @@
                     {% endif %}
                 {% endwith %}
                 
-                <form method="POST" id="registerForm">
+                <form method="POST" id="registerForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="form-group mb-3">
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-user"></i></span>
@@ -251,7 +251,7 @@
                     <div class="form-group mb-3">
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            <input type="password" name="password" id="password" class="form-control" placeholder="Password" required>
+                            <input type="password" name="password" id="password" class="form-control" minlength="8" placeholder="Password (8+ characters)" required>
                         </div>
                         <div class="password-strength" id="passwordStrength"></div>
                     </div>
@@ -264,20 +264,8 @@
                     </div>
                     
                     <div class="form-group mb-3">
-                        <label class="text-light mb-2">Register as</label>
-                        <div class="role-selector">
-                            <div class="role-option selected" data-role="employee">
-                                <i class="fas fa-user-tie"></i>
-                                <h6 class="text-light mt-2">Employee</h6>
-                            </div>
-                            <div class="role-option" data-role="manager">
-                                <i class="fas fa-chart-line"></i>
-                                <h6 class="text-light mt-2">Manager</h6>
-                            </div>
-                        </div>
-                        <input type="hidden" name="role" id="role" value="employee">
+                        <label class="text-light mb-2">New accounts are employees. Managers are created by the administrator.</label>
                     </div>
-                    
                     <button type="submit" class="btn-register text-white">
                         <i class="fas fa-user-plus me-2"></i>Register
                     </button>
@@ -292,7 +280,7 @@
     
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 50, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4"] },
@@ -301,17 +289,6 @@
                 size: { value: 2 },
                 move: { enable: true, speed: 1 }
             }
-        });
-        
-        const roleOptions = document.querySelectorAll('.role-option');
-        const roleInput = document.getElementById('role');
-        
-        roleOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                roleOptions.forEach(opt => opt.classList.remove('selected'));
-                option.classList.add('selected');
-                roleInput.value = option.dataset.role;
-            });
         });
         
         const password = document.getElementById('password');

@@ -17,7 +17,7 @@ class CopilotTests(unittest.TestCase):
         with patch("flask.Flask", lambda name: Flask(name, instance_path=temp.name)):
             import app
         cls.web = app
-        app.app.testing = True
+        app.app.config.update(TESTING=True, WTF_CSRF_ENABLED=False, AI_ENABLED=True)
         with app.app.app_context():
             assert app.db.engine.url.database.startswith(temp.name + os.sep)
             app.db.create_all()
@@ -26,7 +26,7 @@ class CopilotTests(unittest.TestCase):
     def login(self, name):
         credentials = dict(username=name, password="for-tests-only")
         self.client.post("/register", data=dict(**credentials, email=name+"@example.org",
-                                                role="employee", full_name=name, department="IT"))
+                                                confirm_password=credentials["password"], role="employee", full_name=name, department="IT"))
         response = self.client.post("/login", data=credentials)
         self.assertTrue(response.location.endswith("/dashboard"))
 
@@ -56,7 +56,7 @@ class CopilotTests(unittest.TestCase):
             create = api.return_value.responses.create
             create.return_value.output_text = "Comparison"
             payload["question"] = "Why is the cost so high?"
-            self.assertEqual(client.post("/ask", json=payload).json["answer"], "Comparison")
+            self.assertIn("Comparison", client.post("/ask", json=payload).json["answer"])
             sent = create.call_args.kwargs["input"]
             self.assertEqual(sent.count("project-"), 3)
             self.assertNotIn("Private name", sent)
@@ -65,6 +65,12 @@ class CopilotTests(unittest.TestCase):
         client.get("/logout")
         self.login("other")
         self.assertEqual(client.post("/ask", json=payload).status_code, 404)
+
+    def test_open_month_boundary(self):
+        estimates = {"Estimated Time (Mo)": {"Random Forest": "Medium (>20-40 mo)"}}
+        project = {"Complexity": "Low", "Team Experience": "Expert"}
+        self.assertIn("below", agent.analyze_risks(project, estimates, months=20)[0])
+        self.assertIn("within", agent.analyze_risks(project, estimates, months=21)[0])
 
     def test_scenario_inputs(self):
         choices = {"Complexity": ["Low", "High", "Very High"]}
@@ -79,3 +85,69 @@ class CopilotTests(unittest.TestCase):
         risks = agent.analyze_risks({"Complexity": "High", "Team Experience": "Junior"},
                                     estimates, months=6)
         self.assertIn("Tight deadline", " ".join(risks))
+
+    def test_task_flow(self):
+        web = self.web
+        manager = web.app.test_cli_runner().invoke(
+            args=["create-manager", "lead", "lead@example.org"],
+            input="only-for-test-123\nonly-for-test-123\n")
+        self.assertEqual(manager.exit_code, 0, manager.output)
+        self.client.get("/logout")
+        self.login("developer")
+        with web.app.app_context():
+            employee = web.User.query.filter_by(username="developer").one().id
+        self.client.get("/logout")
+        self.client.post("/login", data=dict(username="lead", password="only-for-test-123"))
+        form = dict(project_name="Private banking", project_size=400, app_type="FinTech",
+                    team_experience="Expert", technology="Java/Spring", complexity="High",
+                    assigned_to=employee, priority="Medium", deadline="2025-01-01")
+        self.assertEqual(self.client.post("/create_task", data=form).status_code, 302)
+        for url in ["/tasks", "/ai/assistant", "/dashboard", "/analytics", "/view_reports/1"]:
+            self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.get("/logout")
+        self.client.post("/login", data=dict(username="developer", password="for-tests-only"))
+        for url in ["/tasks", "/dashboard", "/profile", "/predict"]:
+            self.assertEqual(self.client.get(url).status_code, 200)
+        report = dict(progress=45, hours_spent=3, report_text="Not completed", challenges="Testing")
+        self.assertEqual(self.client.post("/add_report/1", data=report).status_code, 302)
+        review = self.client.get("/view_reports/1").data
+        self.assertIn(b"45% complete", review)
+        self.assertIn(b"Overdue", review)
+        self.client.get("/logout")
+        self.login("unrelated")
+        self.assertNotIn(b"Private banking", self.client.get("/ai/assistant").data)
+        self.assertEqual(self.client.get("/view_reports/1").status_code, 302)
+        self.client.get("/logout")
+
+    def test_csrf_and_registration(self):
+        import re
+        client = self.web.app.test_client()
+        with patch.dict(self.web.app.config, WTF_CSRF_ENABLED=True):
+            self.assertEqual(client.post("/register", data={}).status_code, 400)
+            page = client.get("/register").data
+            token = re.search(rb'name="csrf_token" value="([^"]+)"', page)[1].decode()
+            client.post("/register", data=dict(username="signup", email="signup@example.org",
+                        role="manager", csrf_token=token, password="sample-pass", confirm_password="sample-pass"))
+            with self.web.app.app_context():
+                self.assertEqual(self.web.User.query.filter_by(username="signup").one().role, "employee")
+
+    def test_features_and_bounds(self):
+        from ml_pipeline import load_data
+        frame = load_data().head()
+        x = self.web.ml_predictor.transform(frame)
+        frame[["Estimated Cost", "Estimated Time (Mo)", "Manpower"]] = 0
+        self.assertTrue((x == self.web.ml_predictor.transform(frame)).all())
+        with self.assertRaises(ValueError):
+            self.web.ml_predictor.predict(1, "FinTech", "Junior", "Go/Angular", "Low")
+
+    @patch.dict(os.environ, OPENAI_API_KEY="mock", SHARE_NOTES_WITH_LLM="false")
+    def test_documents_and_fallback(self):
+        from .llm import explain
+        context = {"estimates": {}, "notes": [{"source": "guide.md", "page": 1, "text": "local only"}]}
+        with patch("openai.OpenAI") as api:
+            create = api.return_value.responses.create
+            create.side_effect = TimeoutError()
+            reply = explain("budget", context)
+            self.assertNotIn("local only", create.call_args.kwargs["input"])
+            self.assertIn("guide.md", reply)
+            self.assertIn("local only", reply)

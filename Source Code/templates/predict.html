@@ -198,14 +198,14 @@
                 <p class="text-light">Our AI will predict time, cost, and manpower requirements</p>
             </div>
             
-            <form method="POST">
+            <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Project Name</label>
                         <input type="text" name="project_name" class="form-control" placeholder="Enter project name" required>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Project Size (Story Points / LOC)</label>
+                        <label class="form-label">Project Size (dataset scale)</label>
                         <input type="number" name="project_size" class="form-control" placeholder="50 - 999" min="50" max="999" required>
                     </div>
                     <div class="col-md-6 mb-3">
@@ -253,7 +253,7 @@
     </div>
     
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 70, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4"] },

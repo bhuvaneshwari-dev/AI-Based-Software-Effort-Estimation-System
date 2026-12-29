@@ -327,6 +327,7 @@
         <div class="sidebar-nav">
             <a href="{{ url_for('dashboard') }}" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
             <a href="{{ url_for('tasks') }}" class="nav-link"><i class="fas fa-tasks"></i> My Tasks</a>
+            <a href="{{ url_for('assistant') }}" class="nav-link"><i class="fas fa-robot"></i> Estimation workspace</a>
             <a href="{{ url_for('profile') }}" class="nav-link"><i class="fas fa-user"></i> Profile</a>
             <a href="{{ url_for('logout') }}" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
@@ -405,10 +406,10 @@
                                 {% else %}N/A{% endif %}
                             </td>
                             <td>
-                                <button type="button" class="btn-update" onclick="openUpdateModal({{ task.id }}, '{{ task.project_name }}', '{{ task.status }}', {{ task.progress }})">
+                                <button type="button" class="btn-update" onclick="openUpdateModal({{ task.id }}, {{ task.project_name|tojson|forceescape }}, '{{ task.status }}', {{ task.progress }})">
                                     <i class="fas fa-edit"></i> Update
                                 </button>
-                                <button type="button" class="btn-update" style="background: #FFD966;" onclick="openReportModal({{ task.id }}, '{{ task.project_name }}', {{ task.progress }})">
+                                <button type="button" class="btn-update" style="background: #FFD966;" onclick="openReportModal({{ task.id }}, {{ task.project_name|tojson|forceescape }}, {{ task.progress }})">
                                     <i class="fas fa-file-alt"></i> Report
                                 </button>
                             </td>
@@ -462,7 +463,7 @@
                     <h5 class="modal-title" id="updateModalLabel">Update Task</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="updateForm" method="POST">
+                <form id="updateForm" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="modal-body">
                         <p class="text-light" id="updateTaskName"></p>
                         <div class="mb-3">
@@ -495,7 +496,7 @@
                     <h5 class="modal-title" id="reportModalLabel">Submit Report</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="reportForm" method="POST">
+                <form id="reportForm" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="modal-body">
                         <p class="text-light" id="reportTaskName"></p>
                         <div class="mb-3">
@@ -533,7 +534,7 @@
     
     <script>
         // Initialize Particles.js
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 60, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4", "#FFD966"] },
@@ -558,7 +559,7 @@
             form.action = "{{ url_for('update_task_status', task_id=0) }}".replace('0', taskId);
             
             // Set task name
-            taskNameSpan.innerHTML = '<strong>Task:</strong> ' + taskName;
+            taskNameSpan.textContent = 'Task: ' + taskName;
             
             // Set current status
             statusSelect.value = currentStatus;
@@ -583,7 +584,7 @@
             form.action = "{{ url_for('add_report', task_id=0) }}".replace('0', taskId);
             
             // Set task name
-            taskNameSpan.innerHTML = '<strong>Task:</strong> ' + taskName;
+            taskNameSpan.textContent = 'Task: ' + taskName;
             
             // Set current progress
             progressInput.value = currentProgress;

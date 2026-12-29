@@ -506,10 +506,10 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <button class="btn-update" onclick="openUpdateModal({{ task.id }}, '{{ task.project_name }}', '{{ task.status }}', {{ task.progress }})">
+                                <button class="btn-update" onclick="openUpdateModal({{ task.id }}, {{ task.project_name|tojson|forceescape }}, '{{ task.status }}', {{ task.progress }})">
                                     <i class="fas fa-edit"></i> Update
                                 </button>
-                                <button class="btn-update" style="background: #FFD966;" onclick="openReportModal({{ task.id }}, '{{ task.project_name }}', {{ task.progress }})">
+                                <button class="btn-update" style="background: #FFD966;" onclick="openReportModal({{ task.id }}, {{ task.project_name|tojson|forceescape }}, {{ task.progress }})">
                                     <i class="fas fa-file-alt"></i> Report
                                 </button>
                                 <a href="{{ url_for('view_reports', task_id=task.id) }}" class="btn-update" style="background: #00acc1;">
@@ -576,7 +576,7 @@
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="updateForm" method="POST">
+                <form id="updateForm" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="modal-body">
                         <p class="text-light mb-3" id="updateTaskName"></p>
                         <div class="mb-3">
@@ -616,7 +616,7 @@
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="reportForm" method="POST">
+                <form id="reportForm" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="modal-body">
                         <p class="text-light mb-3" id="reportTaskName"></p>
                         <div class="mb-3">
@@ -653,7 +653,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Initialize Particles.js with colorful effects
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 70, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4", "#FFD966", "#45B7D1"] },
@@ -684,7 +684,7 @@
             form.action = "{{ url_for('update_task_status', task_id=0) }}".replace('0', taskId);
             
             // Set task name
-            taskNameSpan.innerHTML = '<i class="fas fa-project-diagram me-2"></i><strong>Task:</strong> ' + taskName;
+            taskNameSpan.textContent = 'Task: ' + taskName;
             
             // Set current status
             statusSelect.value = currentStatus;
@@ -709,7 +709,7 @@
             form.action = "{{ url_for('add_report', task_id=0) }}".replace('0', taskId);
             
             // Set task name
-            taskNameSpan.innerHTML = '<i class="fas fa-project-diagram me-2"></i><strong>Task:</strong> ' + taskName;
+            taskNameSpan.textContent = 'Task: ' + taskName;
             
             // Set current progress
             progressInput.value = currentProgress;

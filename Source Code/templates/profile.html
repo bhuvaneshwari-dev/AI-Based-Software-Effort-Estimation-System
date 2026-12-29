@@ -217,7 +217,7 @@
                     <tbody>
                         {% for pred in predictions %}
                         <tr>
-                            <td><i class="fas fa-code-branch me-2" style="color: #4ECDC4;"></i>{{ pred.project_name }}</td>
+                            <td><i class="fas fa-code-branch me-2" style="color: #4ECDC4;"></i><a class="text-info" href="{{ url_for('estimate',key=pred.id) }}">{{ pred.project_name }}</a></td>
                             <td>{{ pred.predicted_time_rf }}</td>
                             <td>{{ pred.predicted_time_xgb }}</td>
                             <td>{{ pred.created_at.strftime('%Y-%m-%d') }}</td>
@@ -230,7 +230,7 @@
     </div>
     
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 60, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4"] },

@@ -3,7 +3,7 @@ import logging
 import re
 
 from . import llm
-from .rag import FIELDS, search_similar_projects
+from .rag import FIELDS, search_similar_projects, search_notes
 
 log = logging.getLogger(__name__)
 
@@ -26,6 +26,8 @@ def analyze_risks(project, estimates, months=None, staff=None):
         for model, band in estimates[target].items():
             bounds = [int(n) for n in re.findall(r"\d+", band)]
             low, high = (61, float("inf")) if ">60" in band else (bounds[0], bounds[-1])
+            if "(>" in band and "-" in band:
+                low += 1  # Whole-month constraints must exceed the open lower bound.
             if "<=" in band:
                 low = 1
             relation = "below" if proposed < low else "above" if proposed > high else "within"
@@ -91,4 +93,45 @@ def answer(question, project, estimates, predictor, choices):
             project, estimates, int(months[1]) if months else None,
             int(staff[1] or staff[2]) if staff else None,
         )
+    if re.search(r"plan|milestone|roadmap", q):
+        context["plan"] = [
+            f"1. Confirm the {project['App Type']} scope and acceptance criteria.",
+            f"2. Prototype the riskiest integration in {project['Technology']}.",
+            "3. Split development into testable features and review staffing with the team.",
+            "4. Run integration and acceptance tests, then review release readiness.",
+        ]
+    try:
+        context["notes"] = search_notes(question)
+    except Exception:
+        context["notes"] = []
+    if re.search(r"document|guide|notes|policy", q) and not context["notes"]:
+        context["clarify"] = "No matching document found. Try a specific term from an indexed guide."
     return llm.explain(question, context)
+
+
+def task_review(task, reports, today):
+    """Summarise the authorised task locally. Never send employee reports to a provider."""
+    lines = [f"{task.progress}% complete · {len(reports)} reports · "
+             f"{sum(r.hours_spent or 0 for r in reports):g} hours logged"]
+    if task.status == "Completed":
+        lines.append("Completed. Confirm acceptance and record actual effort.")
+    elif not task.deadline:
+        lines.append("No deadline recorded. Agree on a delivery date.")
+    else:
+        days = (task.deadline.date() - today).days
+        if days < 0:
+            lines.append(f"Overdue by {-days} days. Review blockers and agree on a revised date.")
+        elif days == 0:
+            lines.append("Due today. Check outstanding work with the assignee.")
+        else:
+            lines.append(f"{days} days left. Remaining scope requires an average of "
+                         f"{(100 - task.progress) / days:.1f} percentage points per day.")
+    if reports:
+        latest = reports[0]
+        if latest.challenges:
+            lines.append("Latest reported challenge: " + latest.challenges)
+        if latest.next_steps:
+            lines.append("Next steps: " + latest.next_steps)
+    elif task.status != "Completed":
+        lines.append("No reports yet. Request a progress update before assessing feasibility.")
+    return lines

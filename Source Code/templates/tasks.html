@@ -268,7 +268,7 @@
                     <h5 class="modal-title text-white"><i class="fas fa-plus-circle me-2"></i>Create New Task</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form action="{{ url_for('create_task') }}" method="POST">
+                <form action="{{ url_for('create_task') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -336,7 +336,7 @@
     </div>
     
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 60, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4"] },

@@ -272,7 +272,7 @@
     </div>
     
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 70, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4", "#45B7D1"] },
@@ -285,7 +285,7 @@
         });
         
         const priorityCtx = document.getElementById('priorityChart').getContext('2d');
-        new Chart(priorityCtx, {
+        if (window.Chart) new Chart(priorityCtx, {
             type: 'doughnut',
             data: {
                 labels: [{% for priority, count in priority_stats %}'{{ priority }}'{% if not loop.last %}, {% endif %}{% endfor %}],
@@ -295,7 +295,7 @@
         });
         
         const statusCtx = document.getElementById('statusChart').getContext('2d');
-        new Chart(statusCtx, {
+        if (window.Chart) new Chart(statusCtx, {
             type: 'bar',
             data: {
                 labels: [{% for status, count in status_stats %}'{{ status }}'{% if not loop.last %}, {% endif %}{% endfor %}],

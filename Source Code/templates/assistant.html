@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimation workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101625;color:#f4f7ff;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:40px 5%}a{color:#74e4d9;text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}nav,header,.item{display:flex;align-items:center;justify-content:space-between;gap:18px}
+nav{padding-bottom:18px;border-bottom:1px solid #35405a}header{padding:40px 0;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em}h2{font-size:20px;padding-bottom:15px}
+small,p{color:#b5c4dc}.new{padding:12px 18px;border-radius:10px;color:#0b2430;background:#74e4d9;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:22px}
+section{border:1px solid #35405a;border-radius:18px;padding:24px;background:#192136}
+.item{padding:18px 0;border-top:1px solid #35405a;overflow-wrap:anywhere}.item small{display:block}
+</style>
+</head>
+<body><main>
+<nav><strong>Project estimation</strong><a href="{{ url_for('dashboard') }}">Back to dashboard</a></nav>
+<header><div><h1>Estimation workspace</h1><p>Explore a saved estimate or review the latest task report.</p></div>
+<a class="new" href="{{ url_for('predict') }}">+ New estimate</a></header>
+<div class="grid">
+<section><h2>My recent estimates</h2>
+{% for row in history %}
+<a class="item" href="{{ url_for('estimate', key=row.id) }}"><span>{{ row.project_name }}
+<small>{{ row.app_type }} · {{ row.technology }} · {{ row.created_at.strftime('%d %b %Y') }}</small></span>→</a>
+{% else %}<p>Create an estimate to compare projects and explore what-if scenarios.</p>{% endfor %}
+</section>
+<section><h2>Task reviews</h2>
+{% for task in tasks %}
+<a class="item" href="{{ url_for('view_reports',task_id=task.id) }}"><span>{{ task.project_name }}
+<small>{{ task.status }} · {{ task.progress }}%{% if task.deadline %} · Due {{ task.deadline.strftime('%d %b %Y') }}{% endif %}</small></span>→</a>
+{% else %}<p>No tasks available yet.</p>{% endfor %}
+</section></div>
+</main></body></html>

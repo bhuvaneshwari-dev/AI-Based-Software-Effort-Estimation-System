@@ -189,6 +189,7 @@
             <a href="{{ url_for('predict') }}" class="nav-link"><i class="fas fa-chart-line"></i> Predict</a>
             <a href="{{ url_for('tasks') }}" class="nav-link"><i class="fas fa-tasks"></i> Tasks</a>
             <a href="{{ url_for('analytics') }}" class="nav-link"><i class="fas fa-chart-bar"></i> Analytics</a>
+            <a href="{{ url_for('assistant') }}" class="nav-link"><i class="fas fa-robot"></i> Estimation workspace</a>
             <a href="{{ url_for('profile') }}" class="nav-link"><i class="fas fa-user"></i> Profile</a>
             <a href="{{ url_for('logout') }}" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
@@ -303,7 +304,7 @@
     </div>
     
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 70, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4", "#45B7D1"] },
@@ -316,7 +317,7 @@
         });
         
         const priorityCtx = document.getElementById('priorityChart').getContext('2d');
-        new Chart(priorityCtx, {
+        if (window.Chart) new Chart(priorityCtx, {
             type: 'doughnut',
             data: {
                 labels: ['High Priority', 'Medium Priority', 'Low Priority'],
@@ -326,7 +327,7 @@
         });
         
         const perfCtx = document.getElementById('performanceChart').getContext('2d');
-        new Chart(perfCtx, {
+        if (window.Chart) new Chart(perfCtx, {
             type: 'bar',
             data: {
                 labels: [{% for emp in employee_stats %}'{{ emp.name }}'{% if not loop.last %}, {% endif %}{% endfor %}],

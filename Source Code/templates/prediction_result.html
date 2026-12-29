@@ -237,7 +237,12 @@
             </div>
         </div>
         
-        {% include 'copilot.html' %}
+        <aside class="alert alert-warning">
+        {% if historical %}This saved estimate may use an earlier model. What-if scenarios use the current model. {% endif %}
+        Review staffing and budget manually. On 200 held-out CSV rows, current duration accuracy was 94–97.5%,
+        staffing 47.5–49% and cost 42.5–43.5%. These figures measure agreement with dataset labels.
+        </aside>
+        {% if config.AI_ENABLED %}{% include 'copilot.html' %}{% endif %}
 
         <div class="text-center mt-4">
             <a href="{{ url_for('dashboard') }}" class="btn-action">
@@ -247,7 +252,7 @@
     </div>
     
     <script>
-        particlesJS("particles-js", {
+        if (window.particlesJS) particlesJS("particles-js", {
             particles: {
                 number: { value: 70, density: { enable: true, value_area: 800 } },
                 color: { value: ["#FF6B6B", "#4ECDC4", "#FFD966"] },
