@@ -2,7 +2,7 @@
 
 **[Open the live demo](https://effort-lab-bhuvaneshwari.yellowlens8.chatgpt.site)** · No installation or sign-in required.
 
-Compare Random Forest and XGBoost estimates for duration, staffing and cost. The browser demo uses precomputed model outputs and keeps synthetic simulations separate. [Run the full Flask app with accounts, task reports and Copilot](https://github.com/bhuvaneshwari-dev/AI-Based-Software-Effort-Estimation-System/tree/feature/estimation-workspace-v2#readme).
+Compare Random Forest and XGBoost estimates for duration, staffing and cost. The browser demo uses precomputed model outputs and keeps synthetic simulations separate. GitHub Pages publishes the project overview and demo link. For manager and employee accounts, task scheduling, reports and Copilot, [run the full Flask app](#windows-setup) on a Python server.
 
 L. A. Bhuvaneshwari · MCA, KLN College of Engineering
 
@@ -13,15 +13,17 @@ Estimate duration, staffing and cost bands, explore similar projects, ask what-i
 Use Python 3.12 and PowerShell from the repository root. Use a fresh checkout for a clean database. The setup creates a private environment file only when missing. It does not replace your SQLite database.
 
 ```powershell
+python --version
+python -m venv .venv
+$projectPython = (Resolve-Path ".\.venv\Scripts\python.exe").Path
 Set-Location "Source Code"
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe setup_local.py
-.\.venv\Scripts\python.exe -m flask --app app create-manager lead lead@example.org
-.\.venv\Scripts\python.exe app.py
+& $projectPython -m pip install -r requirements.txt
+& $projectPython setup_local.py
+& $projectPython -m flask --app app create-manager lead lead@example.org
+& $projectPython app.py
 ```
 
-Choose your own manager username, email and password (12+ characters). Create the manager once. Open http://127.0.0.1:5000 and register an employee to try task assignment. On later runs use just the last command from the same folder. On Linux or macOS use python3.12 -m venv .venv and .venv/bin/python instead of the Windows executable.
+Choose your own manager username, email and password (12+ characters). Create the manager once. Open [Register](http://127.0.0.1:5000/register) to create an employee account before assigning a task. On later runs, resolve the existing virtual environment’s Python path again, enter Source Code and run the last command. On Linux or macOS use python3.12 -m venv .venv and .venv/bin/python instead of the Windows executable.
 
 1. Sign in, open **Estimation workspace** and choose **New estimate**.
 2. Try size 834, AI/ML Platform, Expert, Go/Angular and High. Compare both algorithms.
